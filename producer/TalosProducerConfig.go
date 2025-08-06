@@ -30,8 +30,10 @@ type TalosProducerConfig struct {
 	compressionType           string
 	putMessageBaseBackoffTime int64
 	putMessageMaxBackoffTime  int64
-	maxRetryPutTimes		  int64
-	isPutFailedRetry		  bool
+	maxRetryPutTimes          int64
+	isPutFailedRetry          bool
+	compressionLevel          int64
+	zstdEncoderConcurrency    int64 // for compression
 	*client.TalosClientConfig
 }
 
@@ -109,6 +111,12 @@ func initProducerConfig(props *utils.Properties) (*TalosProducerConfig, error) {
 	compressionType := props.GetProperty(
 		GALAXY_TALOS_PRODUCER_COMPRESSION_TYPE,
 		GALAXY_TALOS_PRODUCER_COMPRESSION_TYPE_DEFAULT)
+	compressionLevel, _ := strconv.ParseInt(props.GetProperty(
+		GALAXY_TALOS_PRODUCER_COMPRESSION_LEVEL,
+		strconv.Itoa(GALAXY_TALOS_PRODUCER_COMPRESSION_LEVEL_DEFAULT)), 10, 64)
+	zstdEncoderConcurrency, _ := strconv.ParseInt(props.GetProperty(
+		GALAXY_TALOS_PRODUCER_ZSTD_ENCODER_CONCURRENCY,
+		strconv.Itoa(GALAXY_TALOS_PRODUCER_ZSTD_ENCODER_CONCURRENCY_DEFAULT)), 10, 64)
 	if compressionType != "NONE" && compressionType != "SNAPPY" && compressionType != "ZSTD" && compressionType != "LZ4" &&
 		compressionType != "GZIP" {
 		return nil, fmt.Errorf("Unsupported Compression Type: %v ", compressionType)
@@ -140,8 +148,10 @@ func initProducerConfig(props *utils.Properties) (*TalosProducerConfig, error) {
 		compressionType:           compressionType,
 		putMessageBaseBackoffTime: putMessageBaseBackoffTime,
 		putMessageMaxBackoffTime:  putMessageMaxBackoffTime,
-		isPutFailedRetry: 		   isPutFailedRetry,
-		maxRetryPutTimes: 		   maxRetryPutTimes,
+		isPutFailedRetry:          isPutFailedRetry,
+		maxRetryPutTimes:          maxRetryPutTimes,
+		compressionLevel:          compressionLevel,
+		zstdEncoderConcurrency:    zstdEncoderConcurrency,
 		TalosClientConfig:         talosClientConfig,
 	}, nil
 }
@@ -259,6 +269,14 @@ func (p *TalosProducerConfig) GetMaxRetryPutTimes() int64 {
 	return p.maxRetryPutTimes
 }
 
+func (p *TalosProducerConfig) GetCompressionLevel() int64 {
+	return p.compressionLevel
+}
+
+func (p *TalosProducerConfig) GetZstdEncoderConcurrency() int64 {
+	return p.zstdEncoderConcurrency
+}
+
 func (p *TalosProducerConfig) SetMaxBufferedMsgNumber(maxBufferedMsgNumber int64) {
 	p.maxBufferedMsgNumber = maxBufferedMsgNumber
 }
@@ -361,4 +379,12 @@ func (p *TalosProducerConfig) SetIsPutFailedRetry(isPutFailedRetry bool) {
 
 func (p *TalosProducerConfig) SetMaxRetryPutTimes(maxRetryPutTimes int64) {
 	p.maxRetryPutTimes = maxRetryPutTimes
+}
+
+func (p *TalosProducerConfig) SetCompressionLevel(compressionLevel int64) {
+	p.compressionLevel = compressionLevel
+}
+
+func (p *TalosProducerConfig) SetZstdEncoderConcurrency(encoderConcurrency int64) {
+	p.zstdEncoderConcurrency = encoderConcurrency
 }
