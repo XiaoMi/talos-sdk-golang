@@ -17,7 +17,7 @@ import (
 	"github.com/XiaoMi/talos-sdk-golang/utils"
 	"github.com/bkaradzic/go-lz4"
 	xSnappy "github.com/eapache/go-xerial-snappy"
-	zstdV2 "github.com/klauspost/compress/zstd"
+	"github.com/klauspost/compress/zstd"
 )
 
 func Compress(
@@ -67,11 +67,11 @@ func DoCompress(
 		writer.Close()
 		messageBlockData = append(messageBlockData, gzipBuf.Bytes()...)
 	case message.MessageCompressionType_ZSTD:
-		var enc, _ = zstdV2.NewWriter(nil,
-			zstdV2.WithSingleSegment(true),
-			zstdV2.WithZeroFrames(true),
-			zstdV2.WithEncoderLevel(zstdV2.EncoderLevelFromZstd(int(compressConfig.GetCompressionLevel()))),
-			zstdV2.WithEncoderConcurrency(int(compressConfig.GetZstdEncoderConcurrency())))
+		var enc, _ = zstd.NewWriter(nil,
+			zstd.WithSingleSegment(true),
+			zstd.WithZeroFrames(true),
+			zstd.WithEncoderLevel(zstd.EncoderLevelFromZstd(int(compressConfig.GetCompressionLevel()))),
+			zstd.WithEncoderConcurrency(int(compressConfig.GetZstdEncoderConcurrency())))
 		compressed := enc.EncodeAll(
 			messageSerializedBuffer.Bytes(),
 			make([]byte, 0, messageSerializedBuffer.Len()),
@@ -179,8 +179,8 @@ func DoDecompress(
 		}
 		messageBlockData = bytes.NewBuffer(messageByteSlice)
 	case message.MessageCompressionType_ZSTD:
-		var zstdV2Decoder, _ = zstdV2.NewReader(nil, zstdV2.WithDecoderConcurrency(int(decompressConfig.GetZstdDecoderConcurrency())))
-		result, err := zstdV2Decoder.DecodeAll(messageBlock.GetMessageBlock(), nil)
+		var zstdDecoder, _ = zstd.NewReader(nil, zstd.WithDecoderConcurrency(int(decompressConfig.GetZstdDecoderConcurrency())))
+		result, err := zstdDecoder.DecodeAll(messageBlock.GetMessageBlock(), nil)
 		if err != nil {
 			return nil, err
 		}
