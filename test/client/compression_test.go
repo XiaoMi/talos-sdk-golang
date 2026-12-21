@@ -26,14 +26,12 @@ type DummyEncoderConfig struct {
 func (c DummyEncoderConfig) GetCompressionType() message.MessageCompressionType {
 	return c.t
 }
-func (DummyEncoderConfig) GetCompressionLevel() int64              { return 0 }
-func (DummyEncoderConfig) GetCompressionEncoderConcurrency() int64 { return 0 }
-func (DummyEncoderConfig) IsCompressedWithPureGo() bool            { return false }
+func (DummyEncoderConfig) GetCompressionLevel() int64       { return 0 }
+func (DummyEncoderConfig) GetZstdEncoderConcurrency() int64 { return 0 }
 
 type DummyDecoderConfig struct{}
 
-func (DummyDecoderConfig) GetCompressionDecoderConcurrency() int64 { return 0 }
-func (DummyDecoderConfig) IsCompressedWithPureGo() bool            { return false }
+func (DummyDecoderConfig) GetZstdDecoderConcurrency() int64 { return 0 }
 
 func setUp() []*message.Message {
 	var messageList = make([]*message.Message, 0, 100)
