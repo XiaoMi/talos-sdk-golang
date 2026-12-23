@@ -16,6 +16,10 @@ import (
 	"time"
 )
 
+// falconHTTPClient is an HTTP client with a timeout, so an unreachable falcon endpoint
+// cannot block the reporter forever (http.Post uses http.DefaultClient, which has no timeout).
+var falconHTTPClient = &http.Client{Timeout: 10 * time.Second}
+
 type FalconMetric struct {
 	Endpoint  string      `json:"endpoint"`
 	Metric    string      `json:"metric"`
@@ -57,7 +61,7 @@ func (f *FalconWriter) PushToFalcon(ms []*FalconMetric) error {
 		return err
 	}
 	bodyReader := bytes.NewBuffer(mb)
-	resp, err := http.Post(f.falconUrl, "application/json", bodyReader)
+	resp, err := falconHTTPClient.Post(f.falconUrl, "application/json", bodyReader)
 
 	if err != nil {
 		f.log.Errorf("Post data to falcon failed: %s", err.Error())

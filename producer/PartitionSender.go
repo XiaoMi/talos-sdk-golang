@@ -26,7 +26,6 @@ type ProducerMetrics struct {
 	minPutMsgDuration  int64
 	putMsgTimes        int32
 	putMsgFailedTimes  int32
-	producerMetricsMap map[string]float64
 }
 
 func NewProducerMetrics() *ProducerMetrics {
@@ -36,7 +35,6 @@ func NewProducerMetrics() *ProducerMetrics {
 		minPutMsgDuration:  0,
 		putMsgTimes:        0,
 		putMsgFailedTimes:  0,
-		producerMetricsMap: make(map[string]float64),
 	}
 }
 
@@ -58,12 +56,16 @@ func (m *ProducerMetrics) MarkPutMsgFailedTimes() {
 	atomic.AddInt32(&m.putMsgFailedTimes, 1)
 }
 
-func (m *ProducerMetrics) updateMetricsMap() {
-	m.producerMetricsMap[utils.PUT_MESSAGE_TIME]         = float64(atomic.LoadInt64(&m.putMsgDuration))
-	m.producerMetricsMap[utils.MAX_PUT_MESSAGE_TIME]     = float64(atomic.LoadInt64(&m.maxPutMsgDuration))
-	m.producerMetricsMap[utils.MIN_PUT_MESSAGE_TIME]     = float64(atomic.LoadInt64(&m.minPutMsgDuration))
-	m.producerMetricsMap[utils.PUT_MESSAGE_TIMES]        = float64(atomic.LoadInt32(&m.putMsgTimes)) / 60.0
-	m.producerMetricsMap[utils.PUT_MESSAGE_FAILED_TIMES] = float64(atomic.LoadInt32(&m.putMsgFailedTimes)) / 60.0
+// snapshot returns a fresh map of the current counter values. It only reads
+// atomics and never writes shared state, so concurrent callers are safe.
+func (m *ProducerMetrics) snapshot() map[string]float64 {
+	return map[string]float64{
+		utils.PUT_MESSAGE_TIME:         float64(atomic.LoadInt64(&m.putMsgDuration)),
+		utils.MAX_PUT_MESSAGE_TIME:     float64(atomic.LoadInt64(&m.maxPutMsgDuration)),
+		utils.MIN_PUT_MESSAGE_TIME:     float64(atomic.LoadInt64(&m.minPutMsgDuration)),
+		utils.PUT_MESSAGE_TIMES:        float64(atomic.LoadInt32(&m.putMsgTimes)) / 60.0,
+		utils.PUT_MESSAGE_FAILED_TIMES: float64(atomic.LoadInt32(&m.putMsgFailedTimes)) / 60.0,
+	}
 }
 
 func (m *ProducerMetrics) initMetrics() {
@@ -289,8 +291,8 @@ func (s *PartitionSender) NewFalconMetrics() []*utils.FalconMetric {
 	tags.SetTag("partitionId", strconv.Itoa(int(s.topicAndPartition.GetPartitionId())))
 	tags.SetTag("ip", s.talosProducerConfig.ClientIp())
 	tags.SetTag("type", s.talosProducerConfig.AlertType())
-	s.producerMetrics.updateMetricsMap()
-	for name, value := range s.producerMetrics.producerMetricsMap {
+	metricMap := s.producerMetrics.snapshot()
+	for name, value := range metricMap {
 		metric := utils.NewFalconMetric(s.talosProducerConfig.ProducerMetricFalconEndpoint() +
 			s.topicAndPartition.GetTopicName(), name,
 			s.talosProducerConfig.MetricFalconStep(), value, tags)

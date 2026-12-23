@@ -332,20 +332,29 @@ func (p *TalosProducer) disableProducer(err error) {
 }
 
 func (p *TalosProducer) Shutdown() {
+	// Background tasks may need producerLock before exiting (e.g. ProducerMonitorTask);
+	// waiting while holding the lock would form a circular wait.
+	if !p.shutdownAndClose() {
+		return
+	}
+	p.WaitGroup.Wait()
+}
+
+// shutdownAndClose performs the state transition, stops partitions and closes
+// channels under producerLock. Returns false if already inactive.
+func (p *TalosProducer) shutdownAndClose() bool {
 	p.producerLock.Lock()
 	defer p.producerLock.Unlock()
 
 	if !p.IsActive() {
-		return
+		return false
 	}
-
 	p.producerState.Store(utils.SHUTDOWN)
 	p.stopAndwait()
-
 	close(p.BufferFullChan)
 	close(p.checkPartTaskSign)
 	close(p.monitorTaskSign)
-	p.WaitGroup.Wait()
+	return true
 }
 
 func (p *TalosProducer) stopAndwait() {
@@ -427,6 +436,10 @@ func (p *TalosProducer) adjustPartitionSender(newPartitionNumber int32) {
 }
 
 func (p *TalosProducer) createPartitionSender(partitionId int32) {
+	if !p.IsActive() {
+		p.log.Warnf("createPartitionSender skipped: producer not active, partition: %d", partitionId)
+		return
+	}
 	partitionSender := NewPartitionSender(partitionId, p.topicName,
 		p.topicTalosResourceName, p.requestId, p.clientId, p.producerConfig,
 		p.talosClientFactory.NewMessageClientDefault(), p.userMessageCallback, p)
@@ -434,6 +447,10 @@ func (p *TalosProducer) createPartitionSender(partitionId int32) {
 }
 
 func (p *TalosProducer) releasePartitionSender(partitionId int32) {
+	if !p.IsActive() {
+		p.log.Warnf("releasePartitionSender skipped: producer not active, partition: %d", partitionId)
+		return
+	}
 	sender, ok := p.partitionSenderMap[partitionId]
 	if !ok {
 		p.log.Warnf("releasePartitionSender: partitionSender not found for partition: %d", partitionId)
@@ -572,10 +589,19 @@ func (p *TalosProducer) DescribeTopicInfo() (*topic.TopicTalosResourceName, int3
 }
 
 func (c *TalosProducer) ProducerMonitorTask() {
+	if !c.IsActive() {
+		return
+	}
+
 	c.producerLock.Lock()
-	defer c.producerLock.Unlock()
-	metrics := make([]*utils.FalconMetric, 0)
+	senders := make([]*PartitionSender, 0, len(c.partitionSenderMap))
 	for _, p := range c.partitionSenderMap {
+		senders = append(senders, p)
+	}
+	c.producerLock.Unlock()
+
+	metrics := make([]*utils.FalconMetric, 0, len(senders))
+	for _, p := range senders {
 		metrics = append(metrics, p.NewFalconMetrics()...)
 	}
 	c.falconWriter.PushToFalcon(metrics)
