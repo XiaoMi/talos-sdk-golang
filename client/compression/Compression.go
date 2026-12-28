@@ -89,7 +89,7 @@ func DoCompress(
 		}
 		messageBlockData = append(messageBlockData, compressed...)
 	default:
-		err := fmt.Errorf("unsupport compression type")
+		err := fmt.Errorf("unsupported compression type")
 		return nil, err
 	}
 

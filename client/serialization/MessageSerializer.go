@@ -33,7 +33,7 @@ type MessageSerializer interface {
 }
 
 func DecodeMessageVersionNumber(header []byte) (MessageVersion, error) {
-	//tansfer []byte to int
+	//transfer []byte to int
 	// K0 is a kafka RecordBatch written by the kafka-on-talos proxy; it is
 	// handled at block level in compression.DoDecompress, so it should never
 	// reach single-message deserialization here. Kept to align with the Java SDK.
@@ -54,7 +54,7 @@ func DecodeMessageVersionNumber(header []byte) (MessageVersion, error) {
 		case 3:
 			mVersion = V3
 		default:
-			err = fmt.Errorf("unsupport message version: %v", string(header[2]))
+			err = fmt.Errorf("unsupported message version: %v", string(header[2]))
 		}
 		return mVersion, err
 	}
@@ -62,7 +62,7 @@ func DecodeMessageVersionNumber(header []byte) (MessageVersion, error) {
 
 func WriteMessageVersion(version MessageVersion, buf *bytes.Buffer) {
 	buf.WriteByte('V')
-	//tansfer int to []byte
+	//transfer int to []byte
 	versionBuffer := make([]byte, 2)
 	binary.BigEndian.PutUint16(versionBuffer, uint16(version))
 	buf.Write(versionBuffer)

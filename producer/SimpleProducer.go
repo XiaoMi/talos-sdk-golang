@@ -222,11 +222,11 @@ func (p *SimpleProducer) doPut(msgList []*message.Message) error {
 		}
 	}
 
-	// update scheduleInfoCache when request has been transfered and talos auto location was set up
+	// update scheduleInfoCache when request has been transferred and talos auto location was set up
 	if putMessageResponse != nil && putMessageResponse.IsSetIsTransfer() &&
 		putMessageResponse.GetIsTransfer() && p.scheduleInfoCache != nil &&
 		p.scheduleInfoCache.IsAutoLocation() {
-		p.log.Infof("request has been transfered when talos auto location set up, refresh scheduleInfo")
+		p.log.Infof("request has been transferred when talos auto location set up, refresh scheduleInfo")
 		p.scheduleInfoCache.UpdateScheduleInfoCache()
 	}
 

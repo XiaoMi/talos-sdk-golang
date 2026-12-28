@@ -237,7 +237,7 @@ func (r *MessageReader) processFetchException(err error) {
 	} else if utils.IsOffsetOutOfRange(err) {
 		// process message offset out of range, reset start offset
 		if r.consumerConfig.resetLatestOffsetWhenOutOfRange {
-			r.log.Warnf("Got PartitionOutOfRange error, offset by current latest offset.")
+			r.log.Warnf("Got PartitionOutOfRange error, reset offset by current latest offset.")
 			atomic.StoreInt64(r.startOffset, int64(message.MessageOffset_LATEST_OFFSET))
 			r.lastCommitTime = utils.CurrentTimeMills()
 		} else {

@@ -77,7 +77,7 @@ func (demo TalosAdminDemo) createTopic() *topic.CreateTopicResponse {
 		log.Errorf("createTopic failed: %s", topicName)
 		return nil
 	}
-	log.Infof("createTopic sucess: %s", topicName)
+	log.Infof("createTopic success: %s", topicName)
 	return response
 }
 

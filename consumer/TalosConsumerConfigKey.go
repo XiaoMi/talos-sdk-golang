@@ -131,13 +131,13 @@ const (
 
 	/**
 	 * In the following conditions, this configuration will be effective:
-	 * 1) 'galaxy.talos.consumer.restart.whether.reset.offset' is 'true';
+	 * 1) 'galaxy.talos.consumer.start.whether.reset.offset' is 'true';
 	 * 2) the consumer is firstly starting which means there is not historical committed offset
 	 * Either condition above will lead to the consumer reading messages from the 'reset offset'.
 	 *
 	 * The value of 'reset offset' has two kinds: -1, -2.
-	 * '-1' represents reading message from 'MessageOffset.START_OFFSET'
-	 * '-2' represents reading message from 'MessageOffset.LATEST_OFFSET'
+	 * '-1' represents reading messages from 'MessageOffset.START_OFFSET'
+	 * '-2' represents reading messages from 'MessageOffset.LATEST_OFFSET'
 	 */
 	GALAXY_TALOS_CONSUMER_START_RESET_OFFSET_VALUE    = "galaxy.talos.consumer.start.reset.offset.value"
 	GALAXY_TALOS_CONSUMER_START_RESET_OFFSET_AS_START = -1
