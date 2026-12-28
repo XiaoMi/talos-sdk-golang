@@ -93,7 +93,7 @@ func (q *PartitionMessageQueue) GetMessageList() []*message.Message {
 	for !q.shouldPut() {
 		if waitTime := q.getWaitTime(); waitTime == 0 {
 			q.Mutex.Unlock()
-			//block wehn queue size is 0
+			//block when queue size is 0
 			q.QueueEmptyChan <- utils.NOTIFY
 			<-q.NofityChan
 			q.Mutex.Lock()

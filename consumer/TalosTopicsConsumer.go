@@ -511,7 +511,7 @@ func (c *TalosTopicsConsumer) stealPartitionLock(toStealList TopicPartitions) {
 }
 
 func (c *TalosTopicsConsumer) releasePartitionLock(toReleaseList TopicPartitions) {
-	c.log.Infof("Worker: %s try to release %d parition: %v",
+	c.log.Infof("Worker: %s try to release %d partition: %v",
 		c.workerId, len(toReleaseList), toReleaseList)
 	// stop read, commit offset, unlock the partition async
 	for _, partitionId := range toReleaseList {
@@ -646,7 +646,7 @@ func (c *TalosTopicsConsumer) getRenewPartitionList() map[string][]int32 {
 
 func (c *TalosTopicsConsumer) initCheckTopicsTask() {
 	defer c.WaitGroup.Done()
-	// check check all authorized topics that match given pattern every 10 minutes delay by default
+	// check all authorized topics that match given pattern every 10 minutes delay by default
 	duration := time.Duration(c.talosConsumerConfig.
 		GetTopicPatternCheckInterval()) * time.Millisecond
 	ticker := time.NewTicker(duration)

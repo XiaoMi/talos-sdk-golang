@@ -497,7 +497,7 @@ func (c *TalosConsumer) stealPartitionLock(toStealList []int32) {
 }
 
 func (c *TalosConsumer) releasePartitionLock(toReleaseList []int32) {
-	c.log.Infof("Worker: %s try to release %d parition: %v",
+	c.log.Infof("Worker: %s try to release %d partition: %v",
 		c.workerId, len(toReleaseList), toReleaseList)
 	// stop read, commit offset, unlock the partition async
 	for _, partitionId := range toReleaseList {

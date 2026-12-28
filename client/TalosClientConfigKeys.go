@@ -92,7 +92,7 @@ const (
 	GALAXY_TALOS_CLIENT_SCHEDULE_INFO_MAX_RETRY_DEFAULT = 1
 
 	/**
-	 * interval for client update it's scheduleinfo cache
+	 * interval for client update its scheduleinfo cache
 	 */
 	GALAXY_TALOS_CLIENT_SCHEDULE_INFO_INTERVAL         = "galaxy.talos.client.schedule.info.interval"
 	GALAXY_TALOS_CLIENT_SCHEDULE_INFO_INTERVAL_DEFAULT = 1000 * 60 * 10

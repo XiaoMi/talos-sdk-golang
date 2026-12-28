@@ -246,11 +246,11 @@ func (c *SimpleConsumer) FetchMessage(startOffset, maxFetchedNumber int64) (
 		}
 	}
 
-	// update scheduleInfoCache when request has been transfered and talos auto location was set up
+	// update scheduleInfoCache when request has been transferred and talos auto location was set up
 	if getMessageResponse != nil && getMessageResponse.IsSetIsTransfer() &&
 		getMessageResponse.GetIsTransfer() && c.scheduleInfoCache != nil &&
 		c.scheduleInfoCache.IsAutoLocation() {
-		c.log.Infof("request has been transfered when talos auto location set up, refresh scheduleInfo")
+		c.log.Infof("request has been transferred when talos auto location set up, refresh scheduleInfo")
 		c.scheduleInfoCache.UpdateScheduleInfoCache()
 	}
 
@@ -283,7 +283,7 @@ func (c *SimpleConsumer) FetchMessage(startOffset, maxFetchedNumber int64) (
 }
 
 func (c *SimpleConsumer) Shutdown() {
-	//onec called, all request of this topic in the process cannot auto location
+	//once called, all request of this topic in the process cannot auto location
 	c.scheduleInfoCache.Shutdown(c.TopicTalosResourceName())
 }
 
